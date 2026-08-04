@@ -1,24 +1,34 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { authApi } from '../lib/api/auth';
+import { supabase } from '../lib/supabase';
 
 export function useCurrentUser() {
   return useQuery({
     queryKey: ['user', 'current'],
     queryFn: authApi.getCurrentUser,
     retry: false,
-    enabled: !!localStorage.getItem('token'), // Chỉ gọi API khi có token
   });
 }
 
 export function useLogin() {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: authApi.login,
+    onSuccess: (result) => {
+      queryClient.setQueryData(['user', 'current'], result.user);
+    },
   });
 }
 
 export function useRegister() {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: authApi.register,
+    onSuccess: (result) => {
+      queryClient.setQueryData(['user', 'current'], result.user);
+    },
   });
 }
 
@@ -26,13 +36,17 @@ export function useLogout() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async () => {
-      authApi.logout();
-      return Promise.resolve();
-    },
+    mutationFn: authApi.logout,
     onSuccess: () => {
-      // Clear all cached user data to reflect logged-out state immediately
       queryClient.clear();
     },
   });
+}
+
+/** Keep React Query user cache in sync with Supabase auth state */
+export function subscribeAuth(onChange: () => void) {
+  const { data } = supabase.auth.onAuthStateChange(() => {
+    onChange();
+  });
+  return () => data.subscription.unsubscribe();
 }

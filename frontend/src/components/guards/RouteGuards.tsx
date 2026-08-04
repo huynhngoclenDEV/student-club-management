@@ -21,16 +21,13 @@ export function ProtectedRoute({ children }: RouteGuardProps) {
 }
 
 export function AdminRoute({ children }: RouteGuardProps) {
-  const { user, isLoading } = useAuth();
-  // Immediate guard: if no token in storage, kick to /auth without waiting for queries
-  const hasToken = typeof window !== 'undefined' ? !!localStorage.getItem('token') : false;
+  const { user, isLoading, isAuthenticated } = useAuth();
 
   if (isLoading) {
     return <div>Loading...</div>;
   }
 
-  // If token is missing, user is definitely not authenticated
-  if (!hasToken) {
+  if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
 

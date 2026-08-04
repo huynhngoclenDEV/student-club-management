@@ -30,7 +30,7 @@ const EventDetailPage = () => {
         <div className="text-center py-12">
           <h1 className="text-2xl font-bold mb-4">Không tìm thấy sự kiện</h1>
           <Button asChild>
-            <Link to="/events">Quay lại danh sách</Link>
+            <Link to="/">Quay lại trang chủ</Link>
           </Button>
         </div>
       </MainLayout>

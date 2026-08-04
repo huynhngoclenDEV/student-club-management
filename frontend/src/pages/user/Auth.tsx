@@ -25,23 +25,19 @@ const Auth = () => {
 
     try {
       if (mode === 'register') {
-        await registerMutation.mutateAsync({ name, email, password });
+        const result = await registerMutation.mutateAsync({ name, email, password });
+        if (result?.user?.role === 'ADMIN') {
+          window.location.href = '/admin';
+        } else {
+          window.location.href = '/';
+        }
       } else {
         await login(email, password);
       }
     } catch (err: unknown) {
       const message =
-        err &&
-        typeof err === 'object' &&
-        'response' in err &&
-        err.response &&
-        typeof err.response === 'object' &&
-        'data' in err.response &&
-        err.response.data &&
-        typeof err.response.data === 'object' &&
-        'message' in err.response.data &&
-        typeof err.response.data.message === 'string'
-          ? err.response.data.message
+        err instanceof Error && err.message
+          ? err.message
           : 'Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.';
       setError(message);
     } finally {

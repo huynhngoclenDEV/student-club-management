@@ -1,5 +1,5 @@
 export interface User {
-  id: number;
+  id: string;
   email: string;
   name: string;
   role: 'ADMIN' | 'USER';
@@ -37,10 +37,29 @@ export interface Event {
 
 export interface Member {
   id: number;
-  userId: number;
+  userId: string;
   clubId: number;
   role: string;
   joinedAt: string;
-  user?: User;
+  user?: Pick<User, 'id' | 'name' | 'email'>;
   club?: Club;
 }
+
+export type ClubInput = {
+  name: string;
+  description: string;
+  facebookUrl?: string;
+  type: 'STUDENT' | 'FACULTY';
+  faculty?: string;
+  image?: File;
+};
+
+export type EventInput = {
+  title: string;
+  description: string;
+  clubId: number;
+  startDate: string;
+  endDate: string;
+  location?: string;
+  image?: File;
+};

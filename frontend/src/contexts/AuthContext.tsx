@@ -1,7 +1,8 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useCurrentUser, useLogin, useLogout } from '../hooks/useAuth';
+import { useQueryClient } from '@tanstack/react-query';
+import { useCurrentUser, useLogin, useLogout, subscribeAuth } from '../hooks/useAuth';
 import type { User } from '../lib/types';
 
 interface AuthContextType {
@@ -16,22 +17,23 @@ const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { data: user, isLoading } = useCurrentUser();
   const loginMutation = useLogin();
   const logoutMutation = useLogout();
 
+  useEffect(() => {
+    return subscribeAuth(() => {
+      queryClient.invalidateQueries({ queryKey: ['user', 'current'] });
+    });
+  }, [queryClient]);
+
   const login = async (email: string, password: string) => {
-    try {
-      const result = await loginMutation.mutateAsync({ email, password });
-      // Redirect based on user role after successful login
-      if (result?.user?.role === 'ADMIN') {
-        navigate('/admin');
-      } else {
-        // Với người dùng thường, quay về trang chủ
-        navigate('/');
-      }
-    } catch (error) {
-      throw error;
+    const result = await loginMutation.mutateAsync({ email, password });
+    if (result?.user?.role === 'ADMIN') {
+      navigate('/admin');
+    } else {
+      navigate('/');
     }
   };
 
@@ -39,7 +41,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await logoutMutation.mutateAsync();
     } finally {
-      // Always navigate to auth and replace history so back doesn't return to protected pages
       navigate('/auth', { replace: true });
     }
   };
