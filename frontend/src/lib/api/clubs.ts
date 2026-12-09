@@ -94,6 +94,13 @@ export const clubApi = {
     };
   },
 
+  listClubNames: async (): Promise<string[]> => {
+    // PostgREST default max_rows (~1000) applies; sufficient for campus-scale club counts.
+    const { data, error } = await supabase.from('clubs').select('name').limit(5000);
+    if (error) throw new Error(error.message);
+    return ((data as { name: string }[] | null) ?? []).map((r) => r.name);
+  },
+
   getClub: async (id: number) => {
     const { data, error } = await supabase
       .from('clubs')

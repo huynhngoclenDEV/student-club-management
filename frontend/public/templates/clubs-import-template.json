@@ -1,0 +1,13 @@
+﻿[
+  {
+    "name": "Câu Lạc bộ Văn nghệ",
+    "description": "Người liên hệ: Nguyễn Thị Quỳnh Như, Nguyễn Gia Huy. Trực thuộc Hội Sinh viên trường Đại học Thủ Dầu Một.",
+    "type": "STUDENT"
+  },
+  {
+    "name": "CLB IT",
+    "description": "Người liên hệ: Khương Hồng Thanh. Trực thuộc Đoàn Hội Viện Đào tạo Công nghệ Thông tin, Chuyển đổi số.",
+    "type": "FACULTY",
+    "faculty": "Viện Đào tạo Công nghệ Thông tin, Chuyển đổi số"
+  }
+]

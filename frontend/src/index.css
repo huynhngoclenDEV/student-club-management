@@ -58,3 +58,40 @@ html {
     animation-duration: 30s;
   }
 }
+
+/* Club flip card — keep 3D rules out of Tailwind arbitrary transforms */
+.club-card {
+  perspective: 1400px;
+}
+
+.club-card-inner {
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.club-card:hover .club-card-inner:not(.is-flipped) {
+  transform: translateY(-4px);
+}
+
+.club-card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.club-card-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.club-card-front {
+  transform: rotateY(0deg);
+}
+
+.club-card-back {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .club-card-inner {
+    transition: none;
+  }
+}

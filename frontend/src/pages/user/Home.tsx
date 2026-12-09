@@ -5,9 +5,10 @@ import { useClubs } from '../../hooks/useClubs';
 import { useEvents } from '../../hooks/useEvents';
 import { MapPin, Phone, Mail, Facebook } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { assetUrl, cn } from '../../lib/utils';
+import { assetUrl } from '../../lib/utils';
 import Section from '../../components/ui/Section';
 import Skeleton from '../../components/ui/Skeleton';
+import ClubCard from '../../components/clubs/ClubCard';
 
 const Home = () => {
   const { user } = useAuth();
@@ -91,76 +92,17 @@ const Home = () => {
               </div>
             ) : studentClubsData?.clubs?.length ? (
               <>
-                <div className={`grid ${studentClubsGridCols} gap-10 justify-items-center`}>
+                <div className={`grid ${studentClubsGridCols} gap-10 justify-items-stretch w-full`}>
                   {studentClubsData.clubs.map((club) => (
-                    <div
+                    <ClubCard
                       key={club.id}
-                      className="group relative w-full max-w-lg bg-white rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 transition duration-300 p-8 md:p-10 flex flex-col items-center text-center min-h-[340px] overflow-hidden animate-fade-up"
-                    >
-                      <div className="relative w-32 h-32 md:w-36 md:h-36 mb-6 ring-4 ring-blue-50 rounded-full overflow-hidden">
-                        {club.image ? (
-                          <img src={assetUrl(club.image)} alt={club.name} className="w-full h-full object-cover" />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-gray-100 text-gray-400 text-2xl font-bold">
-                            {club.name.charAt(0)}
-                          </div>
-                        )}
-                      </div>
-                      <h3 className="font-semibold text-xl md:text-2xl text-gray-900 line-clamp-2 min-h-[3.5rem] md:min-h-[4rem]">{club.name}</h3>
-                      
-                      {/* Preview box with expand-on-click */}
-                      <div className="relative w-full mt-4 pb-10">
-                        <div
-                          className={cn(
-                            'relative rounded-xl border-2 px-5 py-4 text-left transition-all duration-500 ease-in-out',
-                            expandedClubId === club.id 
-                              ? 'max-h-[32rem] overflow-y-auto border-blue-300 bg-white shadow-lg' 
-                              : 'max-h-20 overflow-hidden border-gray-200 bg-gray-50'
-                          )}
-                          aria-label={`Giới thiệu ${club.name}`}
-                        >
-                          <div className={cn(
-                            'text-gray-700 leading-relaxed',
-                            expandedClubId === club.id ? 'text-base prose prose-sm max-w-none' : 'text-sm'
-                          )}>
-                            <span className="font-semibold">Giới thiệu: </span>
-                            {expandedClubId === club.id ? (
-                              <div dangerouslySetInnerHTML={{ __html: club.description }} />
-                            ) : (
-                              <span className="align-middle whitespace-pre-wrap line-clamp-2">
-                                {club.description.replace(/<[^>]*>/g, '')}
-                              </span>
-                            )}
-                          </div>
-
-                          {/* Bottom gradient when collapsed */}
-                          {expandedClubId !== club.id && (
-                            <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-gray-50 via-gray-50/80 to-transparent" />
-                          )}
-                        </div>
-
-                        {/* Toggle button - centered */}
-                        <button
-                          type="button"
-                          onClick={() => setExpandedClubId(expandedClubId === club.id ? null : club.id)}
-                          className="absolute bottom-2 left-1/2 -translate-x-1/2 inline-flex items-center rounded-full bg-blue-600 text-white text-sm font-semibold px-4 py-2 shadow-md hover:bg-blue-700 hover:shadow-lg transition-all"
-                        >
-                          {expandedClubId === club.id ? '✕ Thu gọn' : '📖 Xem đầy đủ'}
-                        </button>
-                      </div>
-                        {club.facebookUrl && (
-                          <div className="mt-5">
-                            <a
-                              href={club.facebookUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center rounded-full bg-blue-600 text-white text-sm font-semibold px-4 py-2 hover:bg-blue-700 transition shadow-md"
-                            >
-                              Trang Facebook CLB
-                            </a>
-                          </div>
-                        )}
-                    </div>
+                      club={club}
+                      accent="blue"
+                      expanded={expandedClubId === club.id}
+                      onToggle={() =>
+                        setExpandedClubId(expandedClubId === club.id ? null : club.id)
+                      }
+                    />
                   ))}
                 </div>
 
@@ -224,81 +166,17 @@ const Home = () => {
               </div>
             ) : facultyClubsData?.clubs?.length ? (
               <>
-                <div className={`grid ${facultyClubsGridCols} gap-10 justify-items-center w-full`}>
+                <div className={`grid ${facultyClubsGridCols} gap-10 justify-items-stretch w-full`}>
                   {facultyClubsData.clubs.map((club) => (
-                    <div
+                    <ClubCard
                       key={club.id}
-                      className="group relative w-full max-w-lg bg-white rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 transition duration-300 p-8 md:p-10 flex flex-col items-center text-center min-h-[340px] overflow-hidden animate-fade-up"
-                    >
-                      <div className="relative w-32 h-32 md:w-36 md:h-36 mb-6 ring-4 ring-orange-50 rounded-full overflow-hidden">
-                        {club.image ? (
-                          <img src={assetUrl(club.image)} alt={club.name} className="w-full h-full object-cover" />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-gray-100 text-gray-400 text-2xl font-bold">
-                            {club.name.charAt(0)}
-                          </div>
-                        )}
-                      </div>
-                      {club.faculty && (
-                        <div className="text-xs text-orange-600 font-semibold mb-2 bg-orange-50 px-3 py-1 rounded-full">
-                          {club.faculty}
-                        </div>
-                      )}
-                      <h3 className="font-semibold text-xl md:text-2xl text-gray-900 line-clamp-2 min-h-[3.5rem] md:min-h-[4rem]">{club.name}</h3>
-                      
-                      {/* Preview box with expand-on-click */}
-                      <div className="relative w-full mt-4 pb-10">
-                        <div
-                          className={cn(
-                            'relative rounded-xl border-2 px-5 py-4 text-left transition-all duration-500 ease-in-out',
-                            expandedClubId === club.id 
-                              ? 'max-h-[32rem] overflow-y-auto border-orange-300 bg-white shadow-lg' 
-                              : 'max-h-20 overflow-hidden border-gray-200 bg-gray-50'
-                          )}
-                          aria-label={`Giới thiệu ${club.name}`}
-                        >
-                          <div className={cn(
-                            'text-gray-700 leading-relaxed',
-                            expandedClubId === club.id ? 'text-base prose prose-sm max-w-none' : 'text-sm'
-                          )}>
-                            <span className="font-semibold">Giới thiệu: </span>
-                            {expandedClubId === club.id ? (
-                              <div dangerouslySetInnerHTML={{ __html: club.description }} />
-                            ) : (
-                              <span className="align-middle whitespace-pre-wrap line-clamp-2">
-                                {club.description.replace(/<[^>]*>/g, '')}
-                              </span>
-                            )}
-                          </div>
-
-                          {/* Bottom gradient when collapsed */}
-                          {expandedClubId !== club.id && (
-                            <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-gray-50 via-gray-50/80 to-transparent" />
-                          )}
-                        </div>
-
-                        {/* Toggle button - centered */}
-                        <button
-                          type="button"
-                          onClick={() => setExpandedClubId(expandedClubId === club.id ? null : club.id)}
-                          className="absolute bottom-2 left-1/2 -translate-x-1/2 inline-flex items-center rounded-full bg-orange-600 text-white text-sm font-semibold px-4 py-2 shadow-md hover:bg-orange-700 hover:shadow-lg transition-all"
-                        >
-                          {expandedClubId === club.id ? '✕ Thu gọn' : '📖 Xem đầy đủ'}
-                        </button>
-                      </div>
-                        {club.facebookUrl && (
-                          <div className="mt-5">
-                            <a
-                              href={club.facebookUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center rounded-full bg-orange-600 text-white text-sm font-semibold px-4 py-2 hover:bg-orange-700 transition shadow-md"
-                            >
-                              Trang Facebook CLB
-                            </a>
-                          </div>
-                        )}
-                    </div>
+                      club={club}
+                      accent="orange"
+                      expanded={expandedClubId === club.id}
+                      onToggle={() =>
+                        setExpandedClubId(expandedClubId === club.id ? null : club.id)
+                      }
+                    />
                   ))}
                 </div>
 

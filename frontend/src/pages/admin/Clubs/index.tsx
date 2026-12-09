@@ -4,8 +4,10 @@ import Button from '../../../components/ui/Button';
 import Input from '../../../components/ui/Input';
 import { useEffect, useMemo, useState } from 'react';
 import ClubFormDialog from '../../../components/forms/ClubFormDialog';
+import ClubImportDialog from '../../../components/forms/ClubImportDialog';
 import type { Club } from '../../../lib/types';
 import { useClubs, useCreateClub, useDeleteClub, useUpdateClub } from '../../../hooks/useClubs';
+import { downloadClubImportTemplateXlsx } from '../../../lib/import/clubImportExcel';
 
 const ClubsPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -26,6 +28,7 @@ const ClubsPage = () => {
   }, [searchTerm]);
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
   const [selectedClub, setSelectedClub] = useState<Club | null>(null);
 
   const handleSubmit = async (formInput: {
@@ -70,19 +73,50 @@ const ClubsPage = () => {
   return (
     <AdminLayout>
       <div className="space-y-6">
-        <div className="flex justify-between items-center">
+        <div className="flex flex-wrap justify-between gap-4 items-center">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Quản lý câu lạc bộ</h1>
             <p className="text-sm text-gray-500 mt-1">Quản lý thông tin và hoạt động của các câu lạc bộ</p>
           </div>
-          <Button
-            onClick={() => {
-              setSelectedClub(null);
-              setIsDialogOpen(true);
-            }}
-          >
-            Thêm câu lạc bộ
-          </Button>
+          <div className="flex flex-wrap gap-2 items-center">
+            <Button
+              variant="outline"
+              type="button"
+              onClick={() => {
+                void downloadClubImportTemplateXlsx().catch((err) => {
+                  console.error(err);
+                  alert(err instanceof Error ? err.message : 'Không tải được mẫu Excel');
+                });
+              }}
+            >
+              Mẫu Excel
+            </Button>
+            <a
+              className="inline-flex h-10 items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+              href="/templates/clubs-import-template.csv"
+              download
+            >
+              Mẫu CSV
+            </a>
+            <a
+              className="inline-flex h-10 items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+              href="/templates/clubs-import-template.json"
+              download
+            >
+              Mẫu JSON
+            </a>
+            <Button variant="outline" type="button" onClick={() => setIsImportOpen(true)}>
+              Import
+            </Button>
+            <Button
+              onClick={() => {
+                setSelectedClub(null);
+                setIsDialogOpen(true);
+              }}
+            >
+              Thêm câu lạc bộ
+            </Button>
+          </div>
         </div>
 
         <ClubFormDialog
@@ -101,6 +135,13 @@ const ClubsPage = () => {
               : undefined
           }
           mode={selectedClub ? 'edit' : 'create'}
+        />
+        <ClubImportDialog
+          open={isImportOpen}
+          onOpenChange={setIsImportOpen}
+          onImported={() => {
+            refetch();
+          }}
         />
 
         {/* Search and Filter */}
